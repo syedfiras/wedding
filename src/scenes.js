@@ -1,5 +1,5 @@
 import { wedding as w } from './config.js';
-import { bouquet, ornament, diamond, seal, stem, plaqueArt, filigree } from './art.js';
+import { bouquet, ornament, diamond, seal, stem, plaqueArt, filigree, wishesFlourish } from './art.js';
 
 export const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const corners = () => bouquet('print nw') + bouquet('print se');
@@ -27,6 +27,24 @@ function invitation() {
     hairline+'<p class="invite-date">'+esc(w.date)+'</p><p class="micro">'+esc(w.weekday)+' · '+esc(w.time)+'</p>'+
     '<p lang="ur" dir="rtl" class="urdu">'+esc(w.venueUrdu)+'</p><p class="venue">'+esc(w.venue)+'</p></article></div>';
 }
+const heartDivider = '<div class="wishes-divider" aria-hidden="true">♥</div>';
+function framedCard(className, content) {
+  return '<article class="paper framed-card '+className+'">'+filigree()+wishesFlourish()+
+    content+wishesFlourish()+'</article>';
+}
+function wishes() {
+  const { lead, heading, dedication } = w.copy.wishes;
+  return framedCard('wishes-card', '<p class="wishes-lead">'+esc(lead)+'</p><h2>'+esc(heading)+'</h2>'+
+    heartDivider+'<p class="wishes-dedication">'+dedication.map(esc).join('<br>')+'</p>');
+}
+function thankYou() {
+  const { arabic, heading, message } = w.copy.thankYou;
+  return framedCard('thank-you-card',
+    '<p lang="ar" dir="rtl">'+esc(arabic)+'</p>'+heartDivider+'<h2>'+esc(heading)+'</h2>'+
+    '<p class="thank-you-message">'+message.map(esc).join('<br>')+'</p>'+
+    '<span class="thank-you-heart" aria-hidden="true">♥</span>'+
+    '<p class="thank-you-signature">'+esc(w.shortNames)+'</p>');
+}
 // Built only when the playhead approaches a scene.
 export const scenes = [
   opening,
@@ -40,6 +58,8 @@ export const scenes = [
   calendar,
   () => '<div class="monogram-set"><div class="side-plaque">'+names[0]+'</div><article class="plaque">'+plaqueArt('monogram-gold')+ornament()+'<h2>'+esc(w.monogram)+'</h2>'+ornament()+'</article><div class="side-plaque">'+names[1]+'</div></div>',
   invitation,
+  wishes,
+  thankYou,
   () => '<article class="plaque closing-plaque">'+plaqueArt('closing-gold')+ornament()+'<h2 dir="rtl" lang="ar">'+esc(w.closing)+'</h2>'+ornament()+'</article>'
 ];
 

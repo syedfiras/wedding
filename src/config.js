@@ -19,7 +19,13 @@ export const wedding = {
     preview: 'media/preview.png', // Replace with your absolute, hosted preview URL.
   },
   copy: {
-    masthead: 'Save the Date', opening: ['Save the', 'Date'],
+    masthead: 'Save the Date', opening: ['We are getting', 'nikkahfied'],
+    wishes: { lead: 'Please', heading: 'Leave Your Wishes', dedication: ['For the newly', 'wed couple'] },
+    thankYou: {
+      arabic: 'جَزَاكُمُ اللَّهُ خَيْرًا',
+      heading: 'Thank You',
+      message: ['For celebrating our', 'special day with us']
+    },
     label: 'Save this moment with us', ceremony: ['Wedding', 'Ceremony'],
     save: ['SAVE', 'Our', 'DATE'], weekdays: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
     scroll: '',
@@ -30,7 +36,7 @@ export const wedding = {
   // Each media slot accepts { type: 'image' | 'video', src: 'media/my-file.ext' }.
   // Files in public/media/ are copied into the build. Use short, seekable MP4s.
   scenes: [
-    { title: 'Save the Date', start: 0, media: null },
+    { title: 'We are getting nikkahfied', start: 0, media: null },
     { title: 'Blessing', start: .10, media: null },
     { title: 'Wedding Ceremony', start: .22, media: null },
     { title: 'Save Our Date', start: .34, media: null },
@@ -38,6 +44,8 @@ export const wedding = {
     { title: 'Calendar', start: .56, media: null },
     { title: 'Monogram', start: .64, media: null },
     { title: 'Invitation', start: .72, media: null },
-    { title: 'Closing', start: .90, media: null }
+    { title: 'Leave Your Wishes', start: .82, media: null },
+    { title: 'Thank You', start: .89, media: null },
+    { title: 'Closing', start: .96, media: null }
   ]
 };

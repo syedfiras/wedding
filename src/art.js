@@ -27,6 +27,10 @@ export function filigree() {
   const corner='<g fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 57Q2 36 15 29Q27 22 20 16Q15 11 12 18Q11 24 16 22M3 38Q7 24 20 12Q27 5 42 3M24 12Q37 15 41 7Q43 2 38 3Q34 5 37 7M6 27Q12 24 9 15Q3 18 6 27ZM19 10Q20 3 30 3Q24 9 19 10Z"/></g>';
   return '<div class="filigree">'+seq(4,i=>svg('0 0 54 60',corner,'filigree-'+i))+'</div>';
 }
+export function wishesFlourish() {
+  const curl = '<path d="M81 29C70 26 63 19 66 12C69 5 79 11 74 16Q71 18 70 14M67 24C54 31 43 23 46 17C49 11 56 17 51 20M46 25C34 28 24 25 27 20Q30 16 32 21M4 27H41M79 23Q81 12 74 7Q82 8 84 19"/>';
+  return svg('0 0 170 39', '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6">'+curl+'<g transform="translate(170 0) scale(-1 1)">'+curl+'</g></g><path fill="currentColor" d="M85 1Q78 8 85 15Q92 8 85 1ZM85 20Q84 28 78 29Q84 31 85 37Q86 31 92 29Q86 28 85 20Z"/>', 'wishes-flourish');
+}
 export function icon(name) {
   const paths = {
     scroll:'<path d="M12 3v17m-5-5 5 5 5-5"/>'

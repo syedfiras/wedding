@@ -1,6 +1,6 @@
 # Salih & Ruqaiya
 
-A scroll-driven wedding invitation for 29 December 2026. Scroll down to lift the seal and open the full-screen envelope. Scroll back up to close it. The first scroll prepares the invitation behind the folded paper. The flap opens behind the card. The envelope holds still while the card slides out, then moves away once the card clears its rim. One sticky stage spans nine scenes on an 800-viewport-height track. Touch, keyboard and scene navigation move the same playhead. Reduced-motion mode skips the flap animation and uses fades.
+A scroll-driven wedding invitation for 29 December 2026. Scroll down to lift the seal and open the full-screen envelope. Scroll back up to close it. The first scroll prepares the invitation behind the folded paper. The flap opens behind the card. The envelope holds still while the card slides out, then moves away once the card clears its rim. One sticky stage spans eleven scenes on an 800-viewport-height track. Touch, keyboard and scene navigation move the same playhead. Reduced-motion mode skips the flap animation and uses fades.
 
 ## Run locally
 

@@ -1,4 +1,5 @@
 import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/great-vibes/latin-400.css';
 import '@fontsource/amiri/arabic-400.css';
 import '@fontsource/noto-nastaliq-urdu/arabic-400.css';
 import Lenis from 'lenis';
@@ -63,7 +64,7 @@ function mount(i) {
     case 5: details[i]={circle:find('.selected path'),heart:find('.selected i')}; break;
     case 6: details[i]={plaque:find('.monogram-set')}; break;
     case 7: details[i]={card:find('.invite-card')}; break;
-    case 8: details[i]={plaque:find('.closing-plaque .plaque-art')}; break;
+    case scenes.length-1: details[i]={plaque:find('.closing-plaque .plaque-art')}; break;
   }
   const slot=w.scenes[i].media;
   if (slot) {
@@ -124,7 +125,7 @@ function sceneDetail(i,p) {
     el.style.transform=reduced?'none':'perspective(900px) rotateY('+Math.sin((p-.2)*Math.PI*2)*8+'deg) rotateX('+Math.cos(p*Math.PI*2)*2+'deg)';
     el.style.borderRadius=(reduced?45:8+40*(.5+.5*Math.cos(p*Math.PI*2)))+'% '+(reduced?45:8+40*(.5+.5*Math.cos(p*Math.PI*2)))+'% 3px 3px / 20% 20% 3px 3px';
   }
-  if (i===8) {
+  if (i===scenes.length-1) {
     parts.plaque.style.opacity=1-smooth((p-.45)/.5);
   }
 }
@@ -163,7 +164,7 @@ function render(position) {
     mount(i);
     const local=clip((playhead-start)/(end-start));
     const appear=i===0?1:smooth((playhead-start+blend)/(2*blend));
-    const vanish=i===8?1:1-smooth((playhead-end+blend)/(2*blend));
+    const vanish=i===scenes.length-1?1:1-smooth((playhead-end+blend)/(2*blend));
     const opacity=appear*vanish;
     const layer=layers[i];
     if(!visible.has(i)) {visible.add(i);layer.classList.add('is-visible');}
@@ -187,7 +188,7 @@ function render(position) {
   stage.classList.toggle('light-ui',playhead>.965);
 }
 function jumpTo(i) {
-  const pos=i===0?0:i===8?1:w.scenes[i].start+(ends[i]-w.scenes[i].start)*.55;
+  const pos=i===0?0:i===scenes.length-1?1:w.scenes[i].start+(ends[i]-w.scenes[i].start)*.55;
   const { start, end } = timeline.scrollTrigger;
   const target=start + pos*(end-start);
   if (lenis) lenis.scrollTo(target,{duration:1.35,onComplete:()=>{if(i===0) playOpening();}});

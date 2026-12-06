@@ -115,6 +115,38 @@ h1>span,h1 em{display:block}h1 em{font-size:1.15em;line-height:.92;font-weight:5
 .invite-names{position:relative}.invite-names h2{font-size:clamp(23px,2.55vw,36px);line-height:1.05;font-style:italic}.invite-names em{font-size:20px;color:#a68050}
 .invite-date{font-size:20px}.invite-card .hairline{margin:7px 0}.micro{font-size:10px;letter-spacing:.08em;line-height:1.5}.urdu{font-family:"Noto Nastaliq Urdu",serif;font-size:23px;line-height:2.3}.venue{font-size:17px}
 .closing-plaque{min-width:220px}.closing-plaque h2{font-size:46px;font-style:normal}
+.framed-card{
+  width:min(370px,72vw,49svh);
+  aspect-ratio:5/7;
+  container-type:inline-size;
+  color:#795729;
+  background-image:url("./textures/grain.webp"),linear-gradient(115deg,#f1dfc9,#f7e7d9 48%,#efdbc5);
+}
+.framed-card:before{
+  inset:3%;
+  border:3px double #a0824d;
+  clip-path:polygon(22% 0,78% 0,78% 2%,98% 2%,98% 18%,100% 18%,100% 82%,98% 82%,98% 98%,78% 98%,78% 100%,22% 100%,22% 98%,2% 98%,2% 82%,0 82%,0 18%,2% 18%,2% 2%,22% 2%);
+}
+.framed-card .filigree{inset:2.6%;color:#9b7941}
+.framed-card .filigree svg{width:22%;height:auto}
+.wishes-flourish{width:46%;color:#9b7941}
+.wishes-flourish:last-child{transform:rotate(180deg)}
+.wishes-lead,.wishes-dedication{text-transform:uppercase;font-weight:600}
+.wishes-lead{margin:9cqw 0 2.5cqw;font-size:8cqw;letter-spacing:.12em}
+.wishes-card h2{font:400 12cqw/1.2 "Great Vibes",cursive}
+.wishes-divider{display:flex;align-items:center;justify-content:center;gap:1.8cqw;width:52%;margin:4cqw 0 5cqw;color:#9b733a;font-size:4.5cqw;line-height:1}
+.wishes-divider:before,.wishes-divider:after{content:"";flex:1;height:1px;background:currentColor}
+.wishes-dedication{margin-bottom:8cqw;font-size:5cqw;line-height:1.42;letter-spacing:.10em}
+.thank-you-card{aspect-ratio:2/3}
+.thank-you-card .wishes-flourish{width:37%}
+.thank-you-card [lang="ar"]{margin-top:9cqw;font:400 11cqw/1.65 Amiri,serif}
+.thank-you-card .wishes-divider{width:34%;margin:1cqw 0 4.5cqw}
+.thank-you-card h2,.thank-you-message,.thank-you-signature{text-transform:uppercase}
+.thank-you-card h2{font-size:9.2cqw;line-height:1.1;letter-spacing:.09em}
+.thank-you-message,.thank-you-signature{font-size:4.6cqw;letter-spacing:.075em;font-weight:600}
+.thank-you-message{margin-top:4cqw;line-height:1.55}
+.thank-you-heart{margin:3cqw 0;color:#9b733a;font-size:5cqw;line-height:1}
+.thank-you-signature{margin-bottom:5cqw}
 .cream-fade{background:#e9dac0;opacity:var(--cream);z-index:0}.tulle{opacity:var(--tulle);background:repeating-linear-gradient(50deg,transparent 0 3px,#eddac966 4px,transparent 5px),linear-gradient(70deg,transparent,#efdac9 53%,transparent);z-index:2}
 .light-ui{--ui:#533a38!important;--ui-soft:#694e42!important;--line:#a58b6680!important}.light-ui .perimeter i{background:#bc9c75}
 .altar{opacity:var(--altar);z-index:-3;overflow:hidden;pointer-events:none}.mirror{position:absolute;left:50%;top:50%;width:min(62vw,730px);height:72%;transform:translate(-50%,-50%);border:4px double #c3a16c77;border-radius:50% 50% 3% 3%;background:linear-gradient(114deg,transparent 29%,#ceb1a34a 42%,#a78d7722 46%,transparent 66%);filter:blur(.8px)}
@@ -144,4 +176,6 @@ h1>span,h1 em{display:block}h1 em{font-size:1.15em;line-height:.92;font-weight:5
 @media(max-height:530px) and (min-width:561px){header{top:21px}footer{bottom:21px}.camera{zoom:.72}.stationery{width:min(58vw,98vh)}.rail button{height:17px}.perimeter{inset:8px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.scene{filter:none!important}.floral-layer,.loose-petals{transform:none}.loose-petals i{transform:rotate(var(--a))}}
 .scene.is-visible{visibility:visible}.scene.is-visible .camera{will-change:transform}.altar[hidden]{display:none}.letter-content h1:focus{outline:none}
+.letter-content h1{font-size:9cqw;line-height:1}
+.letter-content h1 em{font-size:1.45em}
 @media(max-width:600px),(pointer:coarse){.loose-petals i:nth-child(even){display:none}.smoke{filter:none;opacity:.27}.candelabra,.mirror{filter:none}}
