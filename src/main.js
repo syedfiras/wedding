@@ -1,5 +1,3 @@
-import '@fontsource/cormorant-garamond/latin-400.css';
-import '@fontsource/cormorant-garamond/latin-500-italic.css';
 import '@fontsource/cormorant-garamond/latin-600.css';
 import '@fontsource/amiri/arabic-400.css';
 import '@fontsource/noto-nastaliq-urdu/arabic-400.css';
@@ -8,7 +6,7 @@ import 'lenis/dist/lenis.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { wedding as w } from './config.js';
-import { symbols, paintSatin, icon, diamond } from './art.js';
+import { icon, diamond } from './art.js';
 import { scenes, surroundings, candles, esc } from './scenes.js';
 import './style.css';
 
@@ -22,19 +20,20 @@ const stage = $('#stage'), motion = matchMedia('(prefers-reduced-motion: reduce)
 const ends = w.scenes.map((_,i)=>w.scenes[i+1]?.start ?? 1);
 const [year, month, day] = w.isoDate.split('-').map(Number);
 const dateStamp = [pad(day),pad(month),year].join(' · ');
-stage.innerHTML = symbols()+'<canvas id="satin" aria-hidden="true"></canvas><div class="champagne"></div><div class="media-stage"></div>'+
+stage.innerHTML = '<div id="satin" aria-hidden="true"></div><div class="champagne"></div><div class="media-stage"></div>'+
   surroundings()+'<div class="stage-scenes"></div><div class="cream-fade"></div><div class="tulle"></div>'+
   '<div class="perimeter" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="progress"><i></i></div>'+
   '<header><div class="brand"><div class="crest">'+esc(w.monogram)+'</div><div class="brand-copy"><span>'+esc(w.shortNames)+'</span><small>'+esc(w.copy.masthead)+'</small></div></div>'+
-  '<button id="music" aria-pressed="false">'+icon('sound')+'<span>'+esc(w.copy.musicOff)+'</span></button></header>'+
+  '</header>'+
   '<nav class="rail" aria-label="'+esc(w.copy.nav)+'">'+w.scenes.map((s,i)=>'<button aria-label="'+esc(w.copy.scene+' '+(i+1)+' · '+s.title)+'" title="'+esc(s.title)+'"><i></i></button>').join('')+'</nav>'+
   '<footer><div class="chapter"><div class="chapter-count"><b>01</b><i></i><span>'+pad(scenes.length)+'</span></div><span class="chapter-name"></span></div>'+
-  '<button class="scroll-cue">'+icon('scroll')+'<span>'+esc(w.copy.scroll)+'</span></button>'+
-  '<div class="date-stamp">'+diamond+dateStamp+'</div></footer>'+
-  '<div class="notice" role="status"></div><dialog class="share-dialog"><p></p><button></button></dialog>';
+  '<button class="scroll-cue" aria-label="'+esc(w.copy.next)+'">'+icon('scroll')+'<span>'+esc(w.copy.scroll)+'</span></button>'+
+  '<div class="date-stamp">'+diamond+dateStamp+'</div></footer>';
 const sceneRoot=$('.stage-scenes'), mediaRoot=$('.media-stage'), nav=$$('.rail button'), progressLine=$('.progress i');
-const layers=[], media=[], mounted=new Set();
-let active=-1, playhead=0, intro=0, introTween, lenis, timeline, resizeTimer;
+const layers=[], cameras=[], media=[], details=[], mounted=new Set(), visible=new Set();
+const champagne=$('.champagne'), cream=$('.cream-fade'), tulle=$('.tulle');
+const foliage=$('.floral-layer'), petals=$('.loose-petals');
+let active=-1, playhead=0, intro=0, introTween, lenis, timeline, altar;
 for (const [i,scene] of w.scenes.entries()) {
   const layer=document.createElement('div');
   layer.className='scene scene-'+i;
@@ -44,12 +43,28 @@ for (const [i,scene] of w.scenes.entries()) {
   layer.innerHTML='<div class="camera"></div>';
   sceneRoot.append(layer);
   layers.push(layer);
+  cameras.push(layer.firstElementChild);
 }
 function mount(i) {
   if (i<0 || i>=scenes.length || mounted.has(i)) return;
   mounted.add(i);
-  $('.camera',layers[i]).innerHTML=scenes[i]();
-  if (i===1) stage.insertAdjacentHTML('afterbegin',candles());
+  const camera=cameras[i];
+  camera.innerHTML=scenes[i]();
+  // Resolve each animated target once, while its scene is being mounted.
+  const find=selector=>$(selector,camera);
+  switch(i) {
+    case 0: details[i]={glyphs:$$('.letter',camera),label:find('.label-shadow'),card:find('.letter-card')}; break;
+    case 1:
+      details[i]={lines:$$('.dua span',camera),dua:find('.dua')};
+      stage.insertAdjacentHTML('afterbegin',candles()); altar=$('.altar'); altar.hidden=true;
+      break;
+    case 2: details[i]={card:find('.ceremony'),title:find('h2'),petals:find('.foreground-petals')}; break;
+    case 4: details[i]={day:find('.day-number'),year:find('.year-number')}; break;
+    case 5: details[i]={circle:find('.selected path'),heart:find('.selected i')}; break;
+    case 6: details[i]={plaque:find('.monogram-set')}; break;
+    case 7: details[i]={card:find('.invite-card')}; break;
+    case 8: details[i]={plaque:find('.closing-plaque .plaque-art')}; break;
+  }
   const slot=w.scenes[i].media;
   if (slot) {
     const el=document.createElement(slot.type==='video'?'video':'img');
@@ -62,11 +77,6 @@ function mount(i) {
     el.src=slot.src;
     mediaRoot.append(el); media[i]=el;
   }
-  if (i===7) updateClock();
-  if (i===8) {
-    $('#calendar').addEventListener('click',downloadCalendar);
-    $('#share').addEventListener('click',share);
-  }
 }
 function seekMedia(i) {
   const el=media[i];
@@ -76,49 +86,51 @@ function seekMedia(i) {
   if (Math.abs(t-el.currentTime)>.025) el.currentTime=t;
 }
 function sceneDetail(i,p) {
-  const root=layers[i], reduced=motion.matches;
+  const parts=details[i], reduced=motion.matches;
   const q=reduced?1:p;
   if (i===0) {
     const type = reduced?1:Math.max(intro,clip(p/.42));
-    const glyphs=$$('.letter',root);
-    glyphs.forEach((el,n)=>el.style.opacity=clip(type*(glyphs.length+1)-n));
-    $('.label-shadow',root).style.opacity=reduced?1:Math.max(.12,smooth((Math.max(p,intro*.7)-.35)/.26));
-    root.style.setProperty('--wash',reduced?0:String(1-smooth((p-.48)/.46)));
+    const glyphs=parts.glyphs;
+    if (parts.type!==type) {
+      glyphs.forEach((el,n)=>el.style.opacity=clip(type*(glyphs.length+1)-n));
+      parts.type=type;
+    }
+    parts.label.style.opacity=reduced?1:Math.max(.12,smooth((Math.max(p,intro*.7)-.35)/.26));
+    const wash=reduced?0:1-smooth((p-.48)/.46);
+    if (parts.wash!==wash) {parts.card.style.setProperty('--wash',wash);parts.wash=wash;}
   }
   if (i===1) {
-    root.style.setProperty('--shimmer',q*180+'%');
-    $$('.dua span',root).forEach((el,n)=>el.style.opacity=smooth((q+.08-n*.19)/.27));
+    parts.dua.style.setProperty('--shimmer',(q*180).toFixed(1)+'%');
+    parts.lines.forEach((el,n)=>el.style.opacity=smooth((q+.08-n*.19)/.27));
   }
   if (i===2) {
-    $('.ceremony',root).style.transform='translateY('+(1-smooth(q/.65))*24+'px)';
-    $('.ceremony h2',root).style.opacity=.1+.9*smooth(q/.55);
-    $('.foreground-petals',root).style.transform=reduced?'none':'translate('+p*26+'px,'+p*82+'px) rotate('+p*9+'deg)';
+    parts.card.style.transform='translateY('+(1-smooth(q/.65))*24+'px)';
+    parts.title.style.opacity=.1+.9*smooth(q/.55);
+    parts.petals.style.transform=reduced?'none':'translate('+p*26+'px,'+p*82+'px) rotate('+p*9+'deg)';
   }
   if (i===4) {
     const t=smooth(q/.53);
-    $('.day-number',root).textContent=pad(Math.round(1+(day-1)*t));
-    $('.year-number',root).textContent=year-26+Math.round(26*t);
+    const dayText=pad(Math.round(1+(day-1)*t)), yearText=String(year-26+Math.round(26*t));
+    if(parts.day.textContent!==dayText) parts.day.textContent=dayText;
+    if(parts.year.textContent!==yearText) parts.year.textContent=yearText;
   }
   if (i===5) {
-    $('.selected path',root).style.strokeDashoffset=1-smooth(q/.55);
-    $('.selected i',root).style.transform='scale('+smooth((q-.45)/.16)+')';
+    parts.circle.style.strokeDashoffset=1-smooth(q/.55);
+    parts.heart.style.transform='scale('+smooth((q-.45)/.16)+')';
   }
-  if (i===6) $('.monogram-set',root).style.setProperty('--draw',String(smooth(q/.55)));
+  if (i===6) parts.plaque.style.setProperty('--draw',String(smooth(q/.55)));
   if (i===7) {
-    const el=$('.invite-card',root);
+    const el=parts.card;
     el.style.transform=reduced?'none':'perspective(900px) rotateY('+Math.sin((p-.2)*Math.PI*2)*8+'deg) rotateX('+Math.cos(p*Math.PI*2)*2+'deg)';
     el.style.borderRadius=(reduced?45:8+40*(.5+.5*Math.cos(p*Math.PI*2)))+'% '+(reduced?45:8+40*(.5+.5*Math.cos(p*Math.PI*2)))+'% 3px 3px / 20% 20% 3px 3px';
   }
   if (i===8) {
-    $('.closing-plaque .plaque-art',root).style.opacity=1-smooth((p-.45)/.5);
-    const a=$('.actions',root);
-    a.style.opacity=smooth((p-.52)/.32);
-    a.inert=p<.68;
+    parts.plaque.style.opacity=1-smooth((p-.45)/.5);
   }
 }
 function render(position) {
   playhead=clip(position);
-  if (playhead>=.072) {introTween?.kill();intro=0;}
+  if (playhead>=.072 && introTween) {introTween.kill();introTween=null;intro=0;}
   const current=Math.max(0,ends.findIndex(end=>playhead<end || end===1));
   mount(current);
   if (current!==active) {
@@ -126,131 +138,95 @@ function render(position) {
     nav.forEach((el,i)=>i===current?el.setAttribute('aria-current','step'):el.removeAttribute('aria-current'));
     $('.chapter-count b').textContent=pad(current+1);
     $('.chapter-name').textContent=w.scenes[current].title;
-    const last=current===8;
-    $('.scroll-cue').innerHTML=icon(last?'replay':'scroll')+'<span>'+esc(last?w.copy.replay:w.copy.scroll)+'</span>';
+    $('.scroll-cue').hidden=current===scenes.length-1;
     active=current;
+    // Prepare adjacent cards between frames so a dissolve can start immediately.
+    const warmNeighbors=()=>{
+      if (active!==current) return;
+      mount(current-1);
+      mount(current+1);
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(warmNeighbors,{timeout:700});
+    else setTimeout(warmNeighbors,80);
   }
   const blend=.016;
-  for (let i=0;i<scenes.length;i++) {
+  const first=current>0 && playhead<w.scenes[current].start+blend?current-1:current;
+  const last=current<scenes.length-1 && playhead>ends[current]-blend?current+1:current;
+  for (const i of visible) {
+    if (i>=first && i<=last) continue;
+    layers[i].classList.remove('is-visible');
+    if(media[i]) media[i].style.opacity=0;
+    visible.delete(i);
+  }
+  for (let i=first;i<=last;i++) {
     const start=w.scenes[i].start,end=ends[i];
-    if (playhead<start-blend-.025 || playhead>end+blend+.025) {
-      layers[i].style.visibility='hidden';
-      if(media[i]) media[i].style.opacity=0;
-      continue;
-    }
     mount(i);
     const local=clip((playhead-start)/(end-start));
     const appear=i===0?1:smooth((playhead-start+blend)/(2*blend));
     const vanish=i===8?1:1-smooth((playhead-end+blend)/(2*blend));
     const opacity=appear*vanish;
     const layer=layers[i];
-    layer.style.visibility=opacity>0?'visible':'hidden';
+    if(!visible.has(i)) {visible.add(i);layer.classList.add('is-visible');}
     layer.style.opacity=opacity;
-    if(opacity===0) { if(media[i]) media[i].style.opacity=0; continue; }
-    layer.style.filter=motion.matches||opacity>.998?'none':'blur('+((1-opacity)*7)+'px)';
-    $('.camera',layer).style.transform=motion.matches?'none':'translateY('+(-4*local)+'px) scale('+(1+.10*local)+')';
+    cameras[i].style.transform=motion.matches?'none':'translateY('+(-4*local)+'px) scale('+(1+.10*local)+')';
     sceneDetail(i,local);
     if(media[i]) {media[i].style.opacity=opacity;seekMedia(i);}
   }
   progressLine.style.transform='scaleX('+playhead+')';
-  stage.style.setProperty('--warm',String(smooth((playhead-.055)/.113)*.78));
-  stage.style.setProperty('--parallax',motion.matches?'0px':(-playhead*28)+'px');
-  stage.style.setProperty('--peach',String(smooth((playhead-.872)/.048)));
-  stage.style.setProperty('--cream',String(smooth((playhead-.93)/.067)));
-  stage.style.setProperty('--tulle',motion.matches?'0':String((1-clip(Math.abs(playhead-.56)/.022))*.55));
-  stage.style.setProperty('--altar',String(smooth((playhead-.083)/.035)*(1-smooth((playhead-.34)/.03))));
+  champagne.style.opacity=smooth((playhead-.055)/.113)*.78;
+  champagne.style.setProperty('--peach',smooth((playhead-.872)/.048));
+  const drift=motion.matches?'none':'translate3d(0,'+(-playhead*28).toFixed(2)+'px,0)';
+  foliage.style.transform=drift; petals.style.transform=drift;
+  cream.style.opacity=smooth((playhead-.93)/.067);
+  tulle.style.opacity=motion.matches?0:(1-clip(Math.abs(playhead-.56)/.022))*.55;
+  if(altar) {
+    const glow=smooth((playhead-.083)/.035)*(1-smooth((playhead-.34)/.03));
+    altar.hidden=glow===0;
+    if(glow) altar.style.opacity=glow;
+  }
   stage.classList.toggle('light-ui',playhead>.965);
 }
 function jumpTo(i) {
   const pos=i===0?0:i===8?1:w.scenes[i].start+(ends[i]-w.scenes[i].start)*.55;
-  const target=pos*(document.documentElement.scrollHeight-innerHeight);
+  const { start, end } = timeline.scrollTrigger;
+  const target=start + pos*(end-start);
   if (lenis) lenis.scrollTo(target,{duration:1.35,onComplete:()=>{if(i===0) playOpening();}});
-  else window.scrollTo({top:target,behavior:'instant'});
+  else {
+    window.scrollTo({top:target,behavior:'instant'});
+    if(i===0) playOpening();
+  }
 }
 nav.forEach((el,i)=>el.addEventListener('click',()=>jumpTo(i)));
-$('.scroll-cue').addEventListener('click',()=>jumpTo(active===8?0:active+1));
-const tick = time=>lenis?.raf(time*1000);
+$('.scroll-cue').addEventListener('click',()=>{
+  if(active<scenes.length-1) jumpTo(active+1);
+});
 function setupMotion() {
   timeline?.scrollTrigger?.kill(); timeline?.kill();
-  lenis?.destroy(); lenis=null; gsap.ticker.remove(tick);
-  if (!motion.matches) {
-    lenis=new Lenis({lerp:.105, smoothWheel:true, syncTouch:false, anchors:false});
-    lenis.on('scroll',ScrollTrigger.update); gsap.ticker.add(tick);
+  lenis?.destroy(); lenis=null;
+  const touch=matchMedia('(pointer: coarse)').matches;
+  if (!motion.matches && !touch) {
+    lenis=new Lenis({lerp:.14, autoRaf:true, smoothWheel:true, syncTouch:false, anchors:false});
+    lenis.on('scroll',ScrollTrigger.update);
   }
   const state={p:0};
-  timeline=gsap.timeline({scrollTrigger:{trigger:'#track',start:'top top',end:'bottom bottom',scrub:motion.matches?true:1}})
+  const scrub = motion.matches ? true : (touch ? .25 : 1);
+  timeline=gsap.timeline({scrollTrigger:{trigger:'#track',start:()=>document.querySelector('#opening-distance').offsetHeight,end:'bottom bottom',scrub}})
     .to(state,{p:1,duration:1,ease:'none',onUpdate:()=>render(state.p)});
   ScrollTrigger.refresh(); render(timeline.progress());
 }
-function updateClock() {
-  const items=$$('.clock b');
-  if (!items.length) return;
-  const total=Math.max(0,Math.floor((Date.parse(w.countdownTarget)-Date.now())/1000));
-  const values=[Math.floor(total/86400),Math.floor(total/3600)%24,Math.floor(total/60)%60,total%60];
-  items.forEach((el,i)=>{const s=pad(values[i]);if(el.textContent!==s) el.textContent=s;});
-}
-function downloadCalendar() {
-  const clean=s=>s.replaceAll('\\','\\\\').replaceAll('\n','\\n').replaceAll(',','\\,').replaceAll(';','\\;');
-  const next=new Date(Date.UTC(year,month-1,day+1)).toISOString().slice(0,10).replaceAll('-','');
-  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
-  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Wedding Invitation//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',
-    'UID:'+w.isoDate+'-salih-ruqaiya@wedding.local','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+w.isoDate.replaceAll('-',''),
-    'DTEND;VALUE=DATE:'+next,'SUMMARY:'+clean(w.shortNames+' · '+w.scenes[2].title),
-    'LOCATION:'+clean([w.venue,w.address].join(', ')),
-    'DESCRIPTION:'+clean([w.groom+' & '+w.bride,w.date,w.time,w.hostFamily].join('\n')),'END:VEVENT','END:VCALENDAR'];
-  // RFC 5545 folds content lines at 75 octets, including the continuation space.
-  const encoder=new TextEncoder();
-  const folded=lines.map(line=>{
-    let out='',length=0;
-    for(const char of line){
-      const bytes=encoder.encode(char).length;
-      if(length+bytes>75){out+='\r\n ';length=1;}
-      out+=char;length+=bytes;
-    }
-    return out;
-  });
-  const url=URL.createObjectURL(new Blob([folded.join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}));
-  const a=document.createElement('a');a.href=url;a.download=w.isoDate+'-wedding.ics';document.body.append(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-let noticeTimer;
-function notice(msg) {
-  const el=$('.notice');el.textContent=msg;el.classList.add('show');
-  clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el.classList.remove('show'),2500);
-}
-async function share() {
-  const url=location.href.split('#')[0];
-  if (navigator.share) {
-    try {await navigator.share({title:w.metadata.title,text:w.date,url});return;}
-    catch(error) {if(error.name==='AbortError') return;}
-  }
-  try {await navigator.clipboard.writeText(url);notice(w.copy.copied);}
-  catch {
-    const dialog=$('.share-dialog');
-    $('p',dialog).textContent=url;dialog.setAttribute('aria-label',w.copy.copyLink);
-    $('button',dialog).textContent=w.copy.close;$('button',dialog).onclick=()=>dialog.close();dialog.showModal();
-  }
-}
-let audio;
-function musicState(playing) {
-  $('#music').setAttribute('aria-pressed',String(playing));$('#music span').textContent=playing?w.copy.musicOn:w.copy.musicOff;
-}
-$('#music').addEventListener('click',async()=>{
-  if (!audio) {audio=new Audio(w.music);audio.loop=true;audio.volume=.45;audio.onpause=()=>musicState(false);}
-  if (!audio.paused) {audio.pause();return;}
-  try {await audio.play();musicState(true);} catch {musicState(false);notice(w.copy.musicMissing);}
-});
-paintSatin($('#satin'));setupMotion();gsap.ticker.lagSmoothing(0);
 // The opening also resolves for a guest who pauses before their first scroll.
 // After that first gesture the scroll position owns every letter in both directions.
 function playOpening() {
   introTween?.kill();
   if(motion.matches) return;
   const idle={v:0};
-  introTween=gsap.to(idle,{v:1,duration:1.5,ease:'power1.out',onUpdate:()=>{intro=idle.v;render(playhead);}});
+  introTween=gsap.to(idle,{v:1,duration:1.15,ease:'power1.out',onUpdate:()=>{
+    intro=idle.v;
+    if (active===0) sceneDetail(0,clip(playhead/ends[0]));
+  }});
 }
-if (scrollY<2) playOpening();
-addEventListener('scroll',()=>introTween?.kill(),{passive:true});
-motion.addEventListener('change',()=>{introTween?.kill();setupMotion();});
-addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>paintSatin($('#satin')),180);});
-setInterval(()=>{if(!document.hidden && active===7) updateClock();},1000);
+export function startStory() {
+  setupMotion();
+  playOpening();
+  motion.addEventListener('change',()=>{introTween?.kill();setupMotion();});
+}

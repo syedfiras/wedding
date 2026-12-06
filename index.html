@@ -1,9 +1,11 @@
 <!doctype html>
+<!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#30242a">
+  <meta name="theme-color" content="#dfbfae">
   <title><!--TITLE--></title>
   <meta property="og:type" content="website">
   <meta property="og:title" content="__TITLE__">
@@ -12,5 +14,41 @@
   <meta name="description" content="__DESCRIPTION__">
   <link rel="icon" type="image/svg+xml" href="./media/seal.svg">
 </head>
-<body><main id="track"><div id="stage"></div></main><script type="module" src="./src/main.js"></script></body>
+
+<body>
+  <div id="opening-distance" aria-hidden="true"></div>
+  <section id="welcome" aria-labelledby="couple-title">
+    <h1 id="couple-title" class="sr-only">__TITLE__</h1>
+    <div class="envelope-shell" aria-hidden="true">
+      <div class="envelope-lining"></div>
+      <div class="sleeve-front">
+        <div class="envelope-pocket" aria-hidden="true">
+          <svg class="fold-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path d="M0 100 50 51 100 100" vector-effect="non-scaling-stroke" />
+          </svg>
+          <div class="vine vine-left"></div>
+          <div class="vine vine-right"></div>
+          <div class="bouquet bouquet-bottom"></div>
+        </div>
+      </div>
+      <div class="sleeve-hinge">
+        <div class="envelope-lid" aria-hidden="true">
+          <div class="flap-shadow"></div>
+          <div class="flap-paper">
+            <div class="bouquet bouquet-top"></div>
+          </div>
+          <div class="wax-stamp"><span class="seal-star">✧</span><i>__MONOGRAM__</i><span class="seal-star">✧</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="open-cue"><span aria-hidden="true"></span>__OPEN__</p>
+    <p id="opening-status" role="status"></p>
+  </section>
+  <main id="track" inert>
+    <div id="stage"></div>
+  </main>
+  <script type="module" src="./src/welcome.js"></script>
+</body>
+
 </html>

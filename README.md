@@ -1,6 +1,6 @@
 # Salih & Ruqaiya
 
-A scroll-driven wedding invitation for 29 December 2026. One sticky stage spans nine scenes on an 800-viewport-height track. Native touch scrolling, keyboard scrolling and the scene navigation all move the same GSAP playhead. Reduced-motion mode uses fades.
+A scroll-driven wedding invitation for 29 December 2026. Scroll down to lift the seal and open the full-screen envelope. Scroll back up to close it. The first scroll prepares the invitation behind the folded paper. The flap opens behind the card. The envelope holds still while the card slides out, then moves away once the card clears its rim. One sticky stage spans nine scenes on an 800-viewport-height track. Touch, keyboard and scene navigation move the same playhead. Reduced-motion mode skips the flap animation and uses fades.
 
 ## Run locally
 
@@ -15,12 +15,10 @@ Open the local URL printed by Vite. To check the production build, run `npm run 
 
 ## Personalize
 
-Edit [src/config.js](src/config.js) for the wedding details, invitation copy, scene titles, music, and social preview. Replace `[TIME]`, `[ADDRESS]`, and `[HOST FAMILY]` when confirmed. Rebuild after making changes.
+Edit [src/config.js](src/config.js) for the wedding details, invitation copy, scene titles and social preview. Rebuild after making changes.
 
-- **Countdown and calendar.** The countdown targets the start of 29 December in Asia/Kolkata. To target the ceremony, set `countdownTarget` to its ISO timestamp with the `+05:30` offset. The downloadable calendar invitation reserves 29 December as an all-day event and includes the configured time in its description.
-- **Artwork.** The satin is drawn on canvas. Roses, foliage, plaques and ornaments use local SVG paths. The paper, wax seal, ribbon, pearls and candlelight use CSS. Fonts are self-hosted.
+- **Artwork.** The original satin, floral embossing and paper grain are pre-rendered as local WebP textures in `src/textures/`. The plaque outlines, gold ornaments and candlelight use SVG and CSS. Fonts are self-hosted.
 - **Scene media.** Put your file in `public/media/` and replace the scene's `media: null` with `media: { type: 'image', src: 'media/blessing.jpg' }` or `media: { type: 'video', src: 'media/blessing.mp4' }`. Media loads as the playhead approaches the scene. Video is muted and seeks in both directions. Short clips with frequent keyframes scrub more smoothly. Reduced-motion mode holds the first frame.
-- **Music.** The placeholder audio path points to a bundled, original 24-second instrumental loop. Guests can start or pause it using the music button. Replace the file or update `music` to use your recording.
 - **Social preview.** Replace `public/media/preview.png` with a 1200 × 630 image, or use the included preview. Set `metadata.preview` to the absolute HTTPS URL of the image on your deployed site. Vite writes the Open Graph tags into the built HTML so link previews can read them.
 
 ## Deploy on Netlify

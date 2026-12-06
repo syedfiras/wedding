@@ -1,0 +1,51 @@
+:root{font-family:"Cormorant Garamond",Georgia,serif}
+html,body{margin:0;min-height:100%;background:#d8bcae}
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{overflow-x:hidden}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.envelope-lining,.envelope-pocket,.envelope-lid{position:absolute;inset:0;pointer-events:none}
+.fold-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fold-lines path{fill:none;stroke:#977868;stroke-width:1.2;opacity:.5;filter:drop-shadow(0 1px 1px #fff4ea)}
+.envelope-pocket::before{content:"";position:absolute;inset:0;background:linear-gradient(28deg,#d2b4a8 0%,transparent 38%),linear-gradient(-28deg,#cfb0a2 0%,transparent 38%);clip-path:polygon(0 100%,50% 45%,100% 100%);opacity:.64}
+.envelope-pocket::after{content:"";position:absolute;inset:0;background:url('./textures/grain.webp') repeat;opacity:.18;mix-blend-mode:multiply}
+.vine{position:absolute;top:19%;bottom:18%;width:clamp(52px,15vw,190px);background:url('./textures/envelope-vine.webp') center/100% 100% no-repeat;opacity:.79}
+.vine-left{left:4.4%}.vine-right{right:4.4%;transform:scaleX(-1)}
+.bouquet{position:absolute;left:50%;width:min(76vw,540px,82vh);aspect-ratio:550/260;transform:translateX(-50%);background:url('./textures/envelope-bouquet.webp') center/contain no-repeat;opacity:.73}
+.bouquet-top{top:3%}.bouquet-bottom{bottom:1%;transform:translateX(-50%) rotate(180deg)}
+.flap-shadow,.flap-paper{position:absolute;inset:0;border-radius:clamp(12px,2vw,28px);clip-path:polygon(0 0,100% 0,100% 1.8%,51% 47%,50% 48%,49% 47%,0 1.8%)}
+.flap-paper{background:linear-gradient(155deg,#eee0d5,#e6d2c7 52%,#d7b9ad);backface-visibility:hidden}
+.flap-paper::after{content:"";position:absolute;inset:1.2%;border-radius:inherit;background:url('./textures/grain.webp') repeat;opacity:.16;clip-path:inherit}
+.flap-paper .bouquet{opacity:.86}
+.wax-stamp i{font-size:clamp(20px,4.6vw,39px);font-weight:500;font-style:italic;white-space:nowrap;letter-spacing:-.1em;color:#503c27;text-shadow:0 1px #f0dba4}
+.seal-star{font-size:clamp(13px,2vw,19px);color:#765226}
+.open-cue{position:absolute;z-index:4;top:calc(54% + min(104px, 13vw));left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:13px;width:max-content;margin:0;color:#796153;font:10px/1.3 Arial,Helvetica,sans-serif;letter-spacing:.29em;text-transform:uppercase;opacity:1}
+.open-cue span{width:1px;height:19px;background:linear-gradient(#9e7e66,transparent);animation:cue-breathe 1.4s ease-in-out infinite alternate}
+@keyframes cue-breathe{to{transform:translateY(5px);opacity:.48}}
+#opening-status{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);font:13px Arial,Helvetica,sans-serif;text-align:center}
+#track #stage{position:sticky;top:0}
+@media(max-height:520px) and (orientation:landscape){.vine{width:clamp(40px,9vw,100px);top:16%;bottom:13%}.bouquet{width:min(50vw,60vh)}.wax-stamp{width:90px}.open-cue{top:calc(54% + 72px)}}
+:root{--opening-travel:125vh;--opening-travel:125svh}
+#opening-distance{position:absolute;top:0;width:0;height:var(--opening-travel);pointer-events:none}
+#track{position:relative;height:calc(800vh + var(--opening-travel));height:calc(800svh + var(--opening-travel))}
+#welcome{position:fixed;inset:0;z-index:10;overflow:hidden;isolation:isolate;pointer-events:none;color:#613f39}
+#welcome[hidden],.envelope-lining[hidden]{display:none}
+/* The rigid back, hinged flap and pocket move together. The sheet occupies
+   the layer between the back and pocket throughout the extraction. */
+.envelope-shell{display:contents}
+.envelope-shell[hidden]{display:none}
+.sleeve-front,.sleeve-hinge,.envelope-lining{position:absolute;inset:0;transform-origin:50% 0;pointer-events:none}
+.sleeve-front{z-index:3}
+.sleeve-hinge{z-index:4;perspective:1900px;perspective-origin:50% 0}
+.sleeve-front::before{content:"";position:absolute;inset:0;background:#a38472;clip-path:polygon(0 0,50% 47.45%,100% 0,100% 100%,0 100%)}
+
+.envelope-pocket{inset:0;z-index:2;overflow:hidden;clip-path:polygon(0 0,50% 47.8%,100% 0,100% 100%,0 100%);background:linear-gradient(135deg,#ead5c9,#e1c7bc 53%,#ead8ce)}
+.envelope-lining{inset:0;z-index:0;background:radial-gradient(ellipse at 50% 12%,#ccaa97,#d9bdab 53%,#ecd9c9);pointer-events:none}
+.envelope-lid{inset:0;z-index:3;transform-style:preserve-3d;transform-origin:50% 0;will-change:transform}
+.flap-paper,.flap-shadow{border-radius:0;clip-path:polygon(-1% 0,101% 0,51% 48%,50% 48.7%,49% 48%)}
+.flap-shadow{transform:translateZ(-1px) translateY(2px);background:url('./textures/grain.webp'),linear-gradient(170deg,#b99b85 0%,#ddc2ac 7%,#e9d6c7 54%,#d4b8a2)}
+.flap-shadow::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#8b695949,transparent 3%)}
+.wax-stamp{position:absolute;z-index:2;top:48.4%;left:50%;display:flex;align-items:center;justify-content:center;gap:.22em;width:clamp(106px,26vw,180px);aspect-ratio:1;transform:translate(-50%,-50%);transform-origin:50% 22%;backface-visibility:hidden;background:url('./textures/envelope-wax.webp') center/contain no-repeat;filter:drop-shadow(1px 4px 3px #63402c64)}
+.open-cue{top:calc(48.4% + clamp(62px,15vw,98px))}
+@media(max-width:600px){.vine{top:21%;bottom:18%;width:clamp(48px,14vw,78px)}.vine-left{left:3.4%}.vine-right{right:3.4%}.bouquet{width:min(90vw,480px,68vh)}.bouquet-top{top:5%}.bouquet-bottom{bottom:3%}.open-cue{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.open-cue span{animation:none}}
+
