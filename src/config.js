@@ -1,7 +1,9 @@
 // Edit the invitation details here.
 export const wedding = {
   groom: 'Syed Mohammad Salih',
+  groomGuardian: 's/o Syed Farooque Peerzade',
   bride: 'Ruqaiya Sahrish',
+  brideGuardian: 'd/o Syed Vaseem Peerzade',
   firstNames: ['Salih', 'Ruqaiya'],
   shortNames: 'Salih & Ruqaiya',
   monogram: 'S & R',

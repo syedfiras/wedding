@@ -23,7 +23,7 @@ function calendar() {
 }
 function invitation() {
   return '<div class="invitation-suite"><article class="paper invite-card">'+corners()+ornament()+
-    '<div class="invite-names"><h2>'+esc(w.groom)+'</h2><em>&amp;</em><h2>'+esc(w.bride)+'</h2></div>'+
+    '<div class="invite-names"><div class="invite-person"><h2>'+esc(w.groom)+'</h2><span class="invite-guardian">'+esc(w.groomGuardian)+'</span></div><em>&amp;</em><div class="invite-person"><h2>'+esc(w.bride)+'</h2><span class="invite-guardian">'+esc(w.brideGuardian)+'</span></div></div>'+
     hairline+'<p class="invite-date">'+esc(w.date)+'</p><p class="micro">'+esc(w.weekday)+' · '+esc(w.time)+'</p>'+
     '<p lang="ur" dir="rtl" class="urdu">'+esc(w.venueUrdu)+'</p><p class="venue">'+esc(w.venue)+'</p></article></div>';
 }
